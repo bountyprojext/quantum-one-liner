@@ -1,36 +1,30 @@
-// A quantum computer sits through its annual performance review.
-// The three complaints are real operating facts in disguise:
-// coherence lasts roughly a hundred microseconds, error correction
-// can spend about a thousand physical qubits guarding one logical
-// qubit, and superconducting hardware idles near 15 millikelvin.
-
-const review =
-  "At my performance review, Dana said I'm brilliant for 100 microseconds, " +
-  "then forget the answer, need 1,000 colleagues to hold 1 thought, and " +
-  "won't work above 15 millikelvin — colder than deep space. " +
-  "Congratulations, Dana: you've hired a fridge that occasionally does maths.";
-
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
+// Night-shift confession from a machine that never gets to clock out.
+// One spoken line, nothing else: the whole entry lives in this string.
+const confession: string =
+  "At 2:47 a.m. on Tuesday, Maya reran my 512-shot job three times, blamed the readout amplifier, blamed the cryostat, then blamed one cosmic ray — and somehow I, the machine built to hold every possibility at once, was the only suspect never allowed an alibi.";
+
 // Gate guard: exactly one line, between 1 and 280 characters.
-if (review.includes("\n") || review.length < 1 || review.length > 280) {
-  throw new Error(`entry must be one line of 1-280 chars, got ${review.length}`);
+if (confession.includes("\n") || confession.length < 1 || confession.length > 280) {
+  throw new Error(`entry must be one line of 1-280 chars, got ${confession.length}`);
 }
 
-function deliver(target: string): boolean {
-  try {
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, review + "\n", "utf8");
-    return true;
-  } catch {
-    return false;
+// Prefer the kit's absolute output path; fall back to a local folder
+// when /output is not writable (plain local runs).
+function stashEntry(text: string): void {
+  for (const target of ["/output/entry.txt", "./output/entry.txt"]) {
+    try {
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, text + "\n", "utf8");
+      return;
+    } catch {
+      // try the next candidate path
+    }
   }
+  throw new Error("could not write entry.txt to /output or ./output");
 }
 
-// Prefer the grader's mount; fall back to a local folder when run by hand.
-if (!deliver("/output/entry.txt")) {
-  deliver("./output/entry.txt");
-}
-
-console.log(review);
+stashEntry(confession);
+console.log(confession);
