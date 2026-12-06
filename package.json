@@ -1,0 +1,1 @@
+{"description":"One funny line spoken by a quantum computer at its performance review.","license":"MIT","name":"quantum-one-liner","private":true,"scripts":{"start":"node main.ts"},"type":"module","version":"1.0.0"}
